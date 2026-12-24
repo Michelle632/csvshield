@@ -83,7 +83,7 @@ test('round trip preserves data and neutralizes injections', () => {
 });
 
 test('CLI --version and --help', () => {
-  assert.equal(run(['--version']).stdout.trim(), '1.0.0');
+  assert.equal(run(['--version']).stdout.trim(), '1.1.0');
   const help = run(['--help']);
   assert.match(help.stdout, /Usage:/);
   assert.match(help.stdout, /csvshield inspect/);
