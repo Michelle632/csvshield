@@ -41,7 +41,7 @@ test('core subpath matches index exports in both module systems', () => {
 });
 
 test('version constants agree', () => {
-  assert.equal(esm.VERSION, '1.0.0');
+  assert.equal(esm.VERSION, '1.1.0');
   assert.equal(esm.VERSION, cjs.VERSION);
 });
 
