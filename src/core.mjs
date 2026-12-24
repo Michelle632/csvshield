@@ -17,7 +17,9 @@ const DEFAULT_MAX_CELL_BYTES = 100000;
 const DEFAULT_MAX_TOTAL_BYTES = 5000000;
 
 const MODES = new Set(['prefix', 'strip', 'reject', 'preserve-numbers']);
-const TRIGGERS = new Set(['=', '+', '-', '@', '\t', '\r', '\n', '|']);
+// The last four are the full-width forms, which Excel reads as formulas in some
+// locales. OWASP lists them.
+const TRIGGERS = new Set(['=', '+', '-', '@', '\t', '\r', '\n', '|', '\uFF1D', '\uFF0B', '\uFF0D', '\uFF20']);
 const DANGEROUS_HEADERS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /** @typedef {'prefix' | 'strip' | 'reject' | 'preserve-numbers'} PolicyMode */
@@ -217,6 +219,7 @@ function analyzeCell(raw, options) {
   }
   const segments = lineSegments(text);
   const findings = [];
+  let preview = null;
   for (let line = 0; line < segments.length; line++) {
     const hit = firstTrigger(segments[line].text);
     if (!hit) continue;
@@ -224,12 +227,13 @@ function analyzeCell(raw, options) {
     if (line > 0) rule = 'embedded-formula';
     else if (hit.obfuscated) rule = 'obfuscated-trigger';
     else rule = 'leading-trigger';
+    if (preview === null) preview = previewOf(text);
     findings.push({
       line,
       index: hit.index,
       rule,
       trigger: hit.trigger,
-      preview: previewOf(text),
+      preview,
       obfuscated: hit.obfuscated,
     });
   }
