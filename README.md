@@ -86,7 +86,7 @@ csvshield --help
 csvshield --version
 ```
 
-Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`, `--no-bom`. Exit codes: 0 success, 1 findings or security error, 2 usage/input error.
+Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`, `--no-bom`, `-h, --help`. Exit codes: 0 success, 1 findings or security error, 2 usage/input error.
 
 ## Development
 
