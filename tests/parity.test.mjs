@@ -41,7 +41,7 @@ test('core subpath matches index exports in both module systems', () => {
 });
 
 test('version constants agree', () => {
-  assert.equal(esm.VERSION, '1.1.0');
+  assert.equal(esm.VERSION, '1.1.1');
   assert.equal(esm.VERSION, cjs.VERSION);
 });
 
@@ -81,8 +81,10 @@ test('package exports map declares import, require and types for both entries', 
   assert.deepEqual(pkg.devDependencies, { 'fast-check': '4.10.3' });
   for (const key of ['.', './core']) {
     const entry = pkg.exports[key];
-    assert.ok(entry.import.endsWith('.mjs'), key);
-    assert.ok(entry.require.endsWith('.cjs'), key);
+    assert.ok(entry.import.default.endsWith('.mjs'), key);
+    assert.ok(entry.require.default.endsWith('.cjs'), key);
+    assert.ok(entry.import.types.endsWith('.d.ts'), key);
+    assert.ok(entry.require.types.endsWith('.d.cts'), key);
     assert.ok(entry.types.endsWith('.d.ts'), key);
   }
 });
