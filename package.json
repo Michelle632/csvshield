@@ -1,6 +1,6 @@
 {
   "name": "@aarivbuildz/csvshield",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zero-dependency CSV/TSV formula-injection, DDE and RFC 4180 security toolkit for Node.js",
   "type": "module",
   "license": "MIT",
@@ -9,14 +9,28 @@
   "types": "./types/index.d.ts",
   "exports": {
     ".": {
+      "import": {
+        "types": "./types/index.d.ts",
+        "default": "./src/index.mjs"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./cjs/index.cjs"
+      },
       "types": "./types/index.d.ts",
-      "import": "./src/index.mjs",
-      "require": "./cjs/index.cjs"
+      "default": "./src/index.mjs"
     },
     "./core": {
+      "import": {
+        "types": "./types/index.d.ts",
+        "default": "./src/core.mjs"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./cjs/core.cjs"
+      },
       "types": "./types/index.d.ts",
-      "import": "./src/core.mjs",
-      "require": "./cjs/core.cjs"
+      "default": "./src/core.mjs"
     }
   },
   "bin": {
