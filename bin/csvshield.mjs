@@ -92,7 +92,9 @@ function readInput(file) {
   }
   try {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-  } catch {
+  } catch (error) {
+    // A Node.js build without ICU, or text over the length limit, is no encoding fault.
+    if (error.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') die(`Cannot decode the input: ${error.message}`);
     die(stdin ? 'Invalid UTF-8 on stdin' : `${file} is not valid UTF-8, convert it first`);
   }
 }
