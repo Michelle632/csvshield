@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { stringifySafeCsv, parseSafeCsv, CsvShieldError } from '../src/index.mjs';
@@ -150,6 +150,18 @@ test('CLI reports an unreadable path as an input error', (t) => {
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /cannot read/i);
+});
+
+test('CLI names invalid UTF-8 files before emitting sanitized rows', (t) => {
+  const dir = mkdtempSync(join(root, '.csvshield-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'invalid.csv');
+  writeFileSync(file, Buffer.from([0x61, 0x0a, 0xc3, 0x28]));
+  const result = run(['sanitize', file]);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.ok(result.stderr.includes(file));
+  assert.match(result.stderr, /UTF-8/i);
 });
 
 test('CLI refuses invalid UTF-8 on explicit and implicit stdin before emitting rows', () => {
