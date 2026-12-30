@@ -83,7 +83,14 @@ function parseArgs(argv) {
 }
 
 function readInput(file) {
-  if (file === null || file === '-') return readFileSync(0, 'utf8');
+  if (file === null || file === '-') {
+    const bytes = readFileSync(0);
+    try {
+      return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      die('Invalid UTF-8 on stdin');
+    }
+  }
   try {
     return readFileSync(file, 'utf8');
   } catch {
