@@ -83,18 +83,17 @@ function parseArgs(argv) {
 }
 
 function readInput(file) {
-  if (file === null || file === '-') {
-    const bytes = readFileSync(0);
-    try {
-      return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-    } catch {
-      die('Invalid UTF-8 on stdin');
-    }
+  const stdin = file === null || file === '-';
+  let bytes;
+  try {
+    bytes = readFileSync(stdin ? 0 : file);
+  } catch {
+    die(stdin ? 'Cannot read stdin' : `Cannot read file: ${file}`);
   }
   try {
-    return readFileSync(file, 'utf8');
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
-    die(`Cannot read file: ${file}`);
+    die(stdin ? 'Invalid UTF-8 on stdin' : `${file} is not valid UTF-8, convert it first`);
   }
 }
 
