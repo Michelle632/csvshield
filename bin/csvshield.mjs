@@ -85,18 +85,18 @@ function parseArgs(argv) {
 function readInput(file) {
   const stdin = file === null || file === '-';
   let bytes;
+  let text;
   try {
     bytes = readFileSync(stdin ? 0 : file);
+    text = bytes.toString('utf8');
   } catch {
     die(stdin ? 'Cannot read stdin' : `Cannot read file: ${file}`);
   }
-  try {
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-  } catch (error) {
-    // A Node.js build without ICU, or text over the length limit, is no encoding fault.
-    if (error.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') die(`Cannot decode the input: ${error.message}`);
+  // Invalid bytes become U+FFFD, so the text no longer gives the same bytes.
+  if (!Buffer.from(text, 'utf8').equals(bytes)) {
     die(stdin ? 'Invalid UTF-8 on stdin' : `${file} is not valid UTF-8, convert it first`);
   }
+  return text;
 }
 
 const { command, file, options } = parseArgs(process.argv);
